@@ -1,12 +1,35 @@
 ---
 title: "cleaning"
-author: "Maycodin"
+author: "Nellie"
 date: "2026-12-11"
 output: html_document
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(here)
+#clean TEam dataset (gender column)
+TEAM <- read.csv(here("data", "final-r dataset - Blocks data.csv"))
+
+# 1. See every spelling
+unique(TEAM$Gender)
+
+# 2. Translation dictionary: old spelling = harmonised code
+MAP <- c("M" = "M",
+         "F" = "F", "Female" = "F",
+         "GD" = "GD",
+         "Prefer not to say" = "PNTS")
+# "No response" isn't in MAP, so it becomes NA
+
+# 3. Translate into a NEW column (original kept)
+TEAM$GENDER<-MAP[TEAM$Gender]
+
+# 4. Check
+xtabs(~ Gender + GENDER, data = TEAM, addNA = TRUE)
+c
+
+
+
 ```
 
 ## R Markdown
