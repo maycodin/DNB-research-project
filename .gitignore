@@ -53,3 +53,9 @@ rsconnect/
 src/*.o
 src/*.so
 src/*.dll
+
+# Team data: never pushed. Each person downloads it into data/
+data/
+
+# Knitted reports: everyone knits their own
+*.html
