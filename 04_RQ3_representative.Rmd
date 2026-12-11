@@ -12,7 +12,7 @@ library(openxlsx)
 ```
 
 ## Aim
-Compare the sample (A, B, P and SouthEast) with the population counts in `POP.rds` on **SES**, **gender** and **region**. If the sample % are close to the population %, the sample is representative on that variable.
+Compare the sample (A, B, P, SouthEast and the team-entered data) with the population counts in `POP.rds` on **SES**, **gender** and **region**. If the sample % are close to the population %, the sample is representative on that variable.
 
 ## 1. Load the data
 `POP.rds` is a count table: each row is the number of people in one Region × Gender × AgeBand × SES group.
@@ -25,14 +25,27 @@ unique(POP$Gender)
 unique(POP$AgeBand)
 sum(POP$Count)   # total population
 
-A  <- read.xlsx(here("data", "A.xlsx"))
-B  <- read.xlsx(here("data", "B.xlsx"))
-P  <- read.xlsx(here("data", "P.xlsx"))
-SE <- read.xlsx(here("data", "SouthEast.xlsx"))
+A    <- read.xlsx(here("data", "A.xlsx"))
+B    <- read.xlsx(here("data", "B.xlsx"))
+P    <- read.xlsx(here("data", "P.xlsx"))
+SE   <- read.xlsx(here("data", "SouthEast.xlsx"))
+TEAM <- read.csv(here("data", "final-r dataset - Blocks data.csv"))
+```
+
+The team-entered data (36 participants) has no SES or Region columns, so it is included in the **gender** comparison only. Its gender labels are first harmonised to the codes used in the other files. "No response" becomes NA (team decision).
+
+```{r team-gender}
+unique(TEAM$Gender)
+
+MAP <- c("M" = "M", "F" = "F", "Female" = "F",
+         "GD" = "GD", "Prefer not to say" = "PNTS")
+TEAM$GENDER <- MAP[TEAM$Gender]
+
+xtabs(~ Gender + GENDER, data = TEAM, addNA = TRUE)   # check the recode
 ```
 
 ## 2. SES
-Population %: add up `Count` for each SES level. Sample %: join the `SES5` column from all four files. Blanks are left out.
+Population %: add up `Count` for each SES level. Sample %: join the `SES5` column from the four survey files. Blanks are left out.
 
 ```{r ses}
 POP_SES  <- tapply(POP$Count, POP$SES, sum)
@@ -44,11 +57,11 @@ round(cbind(Population = 100 * POP_SES / sum(POP_SES),
 ```
 
 ## 3. Gender
-The population has F, M and GD only, so "PNTS" (prefer not to say) and blanks are left out of the sample.
+All five sources are included. The population has F, M and GD only, so "PNTS" (prefer not to say) and blanks are left out of the sample.
 
 ```{r gender}
 POP_G  <- tapply(POP$Count, POP$Gender, sum)
-SAMP_G <- table(c(A$Gender, B$Gender, P$Gender, SE$Gender))
+SAMP_G <- table(c(A$Gender, B$Gender, P$Gender, SE$Gender, TEAM$GENDER))
 SAMP_G   # includes PNTS, shown for transparency
 SAMP_G <- SAMP_G[c("F", "GD", "M")]
 
@@ -73,9 +86,9 @@ round(cbind(Population = 100 * POP_R9 / sum(POP_R9),
 
 ## 5. Conclusion
 - **SES:** broadly representative. Every level is within about 4 points of the population. L3 is slightly under-represented (16.5% vs 20.2%) and L4 slightly over (22.9% vs 19.8%).
-- **Gender:** representative among those who answered (F 47.7% vs 47.0%, M 45.2% vs 46.5%, GD 7.1% vs 6.5%).
+- **Gender:** representative among those who answered (F 46.4% vs 47.0%, M 46.4% vs 46.5%, GD 7.2% vs 6.5%).
 - **Region:** only 9 of the 18 regions are sampled (D, F, I, J, L, M, N, O and R are missing). Within the sampled regions the proportions are close, except **H**, which has 1 participant against an expected ~7%.
-- **Limitations:** results cannot be generalised to unsampled regions. Missing data (44% of gender, 15% of SES blank) may bias the comparison. Age was not compared, because the age-band cut-offs are unknown.
+- **Limitations:** results cannot be generalised to unsampled regions. Missing data (over 40% of gender and 15% of SES blank) may bias the comparison. The team data could only be used for gender. Age was not compared, because the age-band cut-offs are unknown.
 
 ```{r session}
 sessionInfo()
