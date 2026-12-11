@@ -1,30 +1,82 @@
 ---
-title: "Research question 4"
-author: "Maycodin"
+title: "RQ3: How representative is the sample of the population?"
+author: "Team DNB"
 date: "2026-12-11"
 output: html_document
 ---
 
-```{r setup, include=FALSE}
+```{r setup, include = FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(here)
+library(openxlsx)
 ```
 
-## R Markdown
+## Aim
+Compare the sample (A, B, P and SouthEast) with the population counts in `POP.rds` on **SES**, **gender** and **region**. If the sample % are close to the population %, the sample is representative on that variable.
 
-This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+## 1. Load the data
+`POP.rds` is a count table: each row is the number of people in one Region × Gender × AgeBand × SES group.
 
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+```{r load}
+POP <- readRDS(here("data", "POP.rds"))
+str(POP)
+unique(POP$Region)
+unique(POP$Gender)
+unique(POP$AgeBand)
+sum(POP$Count)   # total population
 
-```{r cars}
-summary(cars)
+A  <- read.xlsx(here("data", "A.xlsx"))
+B  <- read.xlsx(here("data", "B.xlsx"))
+P  <- read.xlsx(here("data", "P.xlsx"))
+SE <- read.xlsx(here("data", "SouthEast.xlsx"))
 ```
 
-## Including Plots
+## 2. SES
+Population %: add up `Count` for each SES level. Sample %: join the `SES5` column from all four files. Blanks are left out.
 
-You can also embed plots, for example:
+```{r ses}
+POP_SES  <- tapply(POP$Count, POP$SES, sum)
+SAMP_SES <- table(c(A$SES5, B$SES5, P$SES5, SE$SES5))
+SAMP_SES   # sample counts
 
-```{r pressure, echo=FALSE}
-plot(pressure)
+round(cbind(Population = 100 * POP_SES / sum(POP_SES),
+            Sample     = 100 * prop.table(SAMP_SES)), 1)
 ```
 
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+## 3. Gender
+The population has F, M and GD only, so "PNTS" (prefer not to say) and blanks are left out of the sample.
+
+```{r gender}
+POP_G  <- tapply(POP$Count, POP$Gender, sum)
+SAMP_G <- table(c(A$Gender, B$Gender, P$Gender, SE$Gender))
+SAMP_G   # includes PNTS, shown for transparency
+SAMP_G <- SAMP_G[c("F", "GD", "M")]
+
+round(cbind(Population = 100 * POP_G / sum(POP_G),
+            Sample     = 100 * prop.table(SAMP_G)), 1)
+```
+
+## 4. Region
+The sample covers only some regions. First list them, then compare against the population **for those regions only** (rescaled to 100%).
+
+```{r region}
+SAMP_R <- table(c(A$Region, B$Region, P$Region, SE$Region))
+SAMP_R                       # regions in the sample
+
+POP_R <- tapply(POP$Count, POP$Region, sum)
+round(100 * POP_R / sum(POP_R), 1)   # all 18 regions
+
+POP_R9 <- POP_R[names(SAMP_R)]       # keep only the sampled regions
+round(cbind(Population = 100 * POP_R9 / sum(POP_R9),
+            Sample     = 100 * prop.table(SAMP_R)), 1)
+```
+
+## 5. Conclusion
+- **SES:** broadly representative. Every level is within about 4 points of the population. L3 is slightly under-represented (16.5% vs 20.2%) and L4 slightly over (22.9% vs 19.8%).
+- **Gender:** representative among those who answered (F 47.7% vs 47.0%, M 45.2% vs 46.5%, GD 7.1% vs 6.5%).
+- **Region:** only 9 of the 18 regions are sampled (D, F, I, J, L, M, N, O and R are missing). Within the sampled regions the proportions are close, except **H**, which has 1 participant against an expected ~7%.
+- **Limitations:** results cannot be generalised to unsampled regions. Missing data (44% of gender, 15% of SES blank) may bias the comparison. Age was not compared, because the age-band cut-offs are unknown.
+
+```{r session}
+sessionInfo()
+```
