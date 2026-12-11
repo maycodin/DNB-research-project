@@ -143,7 +143,7 @@ knitr::kable(results, digits = 3)
 - 196 participants reported physical or mental health issues.
 - About 28% of those with health issues believed their condition would worsen, compared with 37% of those without health issues.
 - The odds ratio was 0.641 (95% CI: 0.425–0.959, p = 0.032). Those with health issues had lower odds of expecting deterioration.
-- Limitations: physical and mental health issues were grouped together. Age and gender were not included in the model, and duplicate participants still need to be checked. The result does not establish causation.
+- Limitations: physical and mental health issues were grouped together. Age and gender were not included in the model, and duplicate participants still need to be checked. The result does not establish causation.        
 
 ```{r session}
 sessionInfo()
