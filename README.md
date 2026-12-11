@@ -3,14 +3,13 @@
 Analysis of a three-part health survey (regions A, B, P, SouthEast) plus team-entered data, answering three research questions.
 
 ## Research questions
-| File | Question | Owner |
-|---|---|---|
-| `01_load_clean.Rmd` | Load, combine and clean all data sources | Person A |
-| `02_RQ1_binomial.Rmd` | RQ1: do people with ongoing health issues believe their condition will worsen while waiting? (logistic regression) | Person B |
-| `03_RQ2_prevalence.Rmd` | RQ2: prevalence of health issues, adjusted for other factors | Person A |
-| `04_RQ3_representative.Rmd` | RQ3: how representative is the sample of the population? | Basit |
-| `data_dictionary.Rmd` | Every variable: meaning, type, allowed values, cleaning decisions | Person B |
-
+| File | Question |
+|---|---|
+| `01_load_clean.Rmd` | Load, combine and clean all data sources |
+| `02_RQ1_binomial.Rmd` | RQ1: do people with ongoing health issues believe their condition will worsen while waiting? (logistic regression) |
+| `03_RQ2_prevalence.Rmd` | RQ2: prevalence of health issues, adjusted for other factors |
+| `04_RQ3_representative.Rmd` | RQ3: how representative is the sample of the population? |
+| `data_dictionary.Rmd` | Every variable: meaning, type, allowed values, cleaning decisions |
 ## Data (not included in this repository)
 Data files are excluded by `.gitignore` to protect participant data. To run the analysis:
 1. Create a folder called `data/` in the project folder.
